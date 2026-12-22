@@ -75,4 +75,4 @@ Package `model` (`Character.java`, `CharacterType.java`, `CharacterManager.java`
 
 ### Analisis Event Handling (Bagian D)
 
-* Google Docs: [JavaVisual_TP19_253303621260_Natanael Zebua](https://docs.google.com/document/d/1UhTqDXlwG21UAcdAl8nY-vbZxgnCBlP1-6Lj53w2d8w/edit?usp=drivesdk&ouid=104258072786352201055) 
+* Google Docs: (https://docs.google.com/document/d/1UhTqDXlwG21UAcdAl8nY-vbZxgnCBlP1-6Lj53w2d8w/edit?usp=drivesdk&ouid=104258072786352201055) 
