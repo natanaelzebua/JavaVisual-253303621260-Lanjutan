@@ -1,95 +1,78 @@
-# Character Manager FX v0.7 — Kelompok 8
+## TP19 — Character Manager Sprint #8 (v0.8: Event Handling)
 
-Migrasi Character Manager dari Swing (v0.6) ke JavaFX + FXML (v0.7).
-Mata Kuliah Java Visual (SIH-6406) · UNPRI Prodi Sistem Informasi.
+> **Catatan Repository:** Fondasi **Character Manager v0.7** diambil dari repositori UTS kelompok (`character-manager-fx-kelompok-8`). Tugas individu **TP19 (Sprint #8)** dilanjutkan pada repositori terpisah ini melalui branch **`sprint-8`** tanpa mengubah riwayat `v0.7` di `main`.
 
-## Anggota dan Peran
-| Nama | NIM | Peran | Username GitHub | Branch |
-|------|-----|-------|-----------------|--------|
-| Veva Tarigan | 253303621280 | Model Manager      | vevatarigan-source | feature/model |
-| Abil Febrian Panggabean | 253303621266 | View Manager       | abilgaming01811-oss | feature/view |
-| Natanael Lata Saro Agassi Zebua | 253303621260 | Controller Manager | natanaelzebua | feature/controller |
+### Tangkapan Layar Interaksi
 
-## Teknologi
-Java 17 · JavaFX 21 · Maven · Scene Builder · VS Code
+| 1. Counter Nama Aktif | 2. Efek Hover Kartu |
+| :---: | :---: |
+| ![Counter nama aktif](Screenshot/tp19-1-counter.png) | ![Efek hover kartu](Screenshot/tp19-2-hover.png) |
 
-## Cara Menjalankan
-    git clone https://github.com/natanaelzebua/character-manager-fx-kelompok-8.git
-    cd character-manager-fx-kelompok-8
-    mvn javafx:run
+| 3. Kartu Terpilih & Detail Status | 4. Filter Role Aktif (`n dari total`) |
+| :---: | :---: |
+| ![Kartu terpilih](Screenshot/tp19-3-selected.png) | ![Filter role aktif](Screenshot/tp19-4-filter.png) |
 
-## Struktur Project
-```text
-character-manager-fx-kelompok-8/
-├── Screenshot/
-│   ├── 01-kosong.png
-│   ├── 02-data.png
-│   ├── 03-error.png
-│   └── 04-scene-builder.png
-├── src/
-│   ├── main/
-│   │   ├── java/com/unpri/charactermanager/
-│   │   │   ├── model/
-│   │   │   │   ├── Character.java
-│   │   │   │   ├── CharacterManager.java
-│   │   │   │   └── CharacterType.java
-│   │   │   ├── view/
-│   │   │   │   └── CharacterController.java
-│   │   │   └── CharacterManagerApp.java
-│   │   └── resources/com/unpri/charactermanager/view/
-│   │       └── CharacterView.fxml
-│   └── test/
-│       └── java/com/unpri/charactermanager/
-│           └── ModelCheck.java
-├── target/
-├── .gitignore
-├── CONTRACT.md
-├── pom.xml
-└── README.md
-```
+### Fitur Buatan Sendiri (Mini-Challenge #3) — Pesan Daftar Kosong
 
-## Alur MVC (tombol Simpan)
-View (klik Simpan) -> Controller.handleSave() -> Model.addCharacter()
--> Controller.refreshList() -> View (kartu dan bar status diperbarui)
+Ketika hasil daftar yang ditampilkan kosong (baik belum ada data maupun filter role belum memiliki karakter, misalnya `HEALER`), `refreshList()` menampilkan label `"Belum ada karakter"` di dalam `cardsBox`.
 
-## Screenshot
-![Aplikasi kosong](Screenshot/01-kosong.png)
-![Aplikasi berisi data](Screenshot/02-data.png)
-![Pesan error validasi](Screenshot/03-error.png)
-![Scene Builder](Screenshot/04-scene-builder.png)
+* **Event/Mekanisme:** Tidak membuat event baru sendiri; pembaruan dipicu dari alur event yang sudah ada (`handleFilter()`, `handleSave()`, `handleDelete()`, serta pemanggilan awal `setManager()`) melalui `refreshList()`.
+* **Lapisan MVC:** Pemeriksaan kekosongan daftar (`visible.isEmpty()`) dan pembuatan `Label("Belum ada karakter")` berada di **Controller/View** karena hanya mengatur representasi tampilan ketika data kosong, sementara data sumbernya tetap diambil dari **Model** (`getAllCharacters()` atau `findByType()`).
 
-## Bukti Model Bersih
-Perintah: grep -rn "javafx\|javax.swing" src/main/java/com/unpri/charactermanager/model
-Hasil: (kosong)
+### Peta Handler Aplikasi v0.8
 
-## Tabel Uji
-| No | Input | Hasil diharapkan | Hasil nyata | Lapisan yang menangkap |
-|----|-------|------------------|-------------|------------------------|
-| 1  | Nama kosong (`"   "`) | Pesan `"Nama wajib diisi"` | Sesuai harapan | Controller |
-| 2  | Level 0 | Pesan level tidak valid (`"Level harus 1-99"`) | Sesuai harapan | Model |
-| 3  | Level 100 (di atas batas maksimal) | Pesan level tidak valid (`"Level harus 1-99"`) | Sesuai harapan | Model |
-| 4  | Level bukan angka (`"abc"`) | Pesan `"Level harus berupa angka"` | Sesuai harapan | Controller |
-| 5  | Nama kurang dari 3 karakter (`"Al"`) | Pesan `"Nama harus 3-20 karakter"` | Sesuai harapan | Controller |
-| 6  | Nama mengandung angka/simbol (`"Arjuna123"`) | Pesan `"Nama hanya huruf dan spasi"` | Sesuai harapan | Controller |
-| 7  | Nama duplikat beda huruf kapital (`"arjuna"`) | Pesan `"Nama sudah dipakai"` | Sesuai harapan | Controller & Model |
-| 8  | Role `MAGE` dengan Level 65 (> 60) | Pesan `"Level MAGE maksimal 60"` | Sesuai harapan | Model |
-| 9  | Input valid (`"Gatotkaca"`, `WARRIOR`, Level `10`) | Karakter tersimpan, kartu tampil (`HP:200 \| ATK:60`), pesan `"Tersimpan: Gatotkaca"` | Sesuai harapan | Controller & Model |
-| 10 | Centang filter `"Tampilkan hanya MAGE"` & klik tombol **Reset** | Daftar kartu hanya menampilkan `MAGE` dan form kembali kosong tanpa pesan error | Sesuai harapan | Controller |
+| Event / Listener | Node | Cara Mendaftar | Method / Tujuan |
+| :--- | :--- | :--- | :--- |
+| `ActionEvent` | `saveButton` | FXML (`onAction="#handleSave"`) | `handleSave()` |
+| `ActionEvent` | `nameField` | FXML (`onAction="#handleSave"`) | `handleSave()` |
+| `ActionEvent` | Tombol `Reset` | FXML (`onAction="#handleReset"`) | `handleReset()` |
+| `ActionEvent` | `deleteButton` | FXML (`onAction="#handleDelete"`) | `handleDelete()` |
+| `ActionEvent` | `filterCombo` | FXML (`onAction="#handleFilter"`) | `handleFilter()` |
+| `KeyEvent` (`KEY_PRESSED`) | `nameField` | FXML (`onKeyPressed="#handleNameKey"`) | `handleNameKey(KeyEvent)` |
+| `ChangeListener<String>` | `nameField.textProperty()` | Kode (`addListener(...)`) | `onNameChanged(String)` |
+| `MouseEvent` (`MOUSE_ENTERED`) | Setiap `Label` kartu | Kode (`setOnMouseEntered(...)`) | Ubah gaya ke `CARD_HOVER` (jika bukan `selectedCard`) |
+| `MouseEvent` (`MOUSE_EXITED`) | Setiap `Label` kartu | Kode (`setOnMouseExited(...)`) | Kembalikan ke `CARD_NORMAL` (jika bukan `selectedCard`) |
+| `MouseEvent` (`MOUSE_CLICKED`) | Setiap `Label` kartu | Kode (`setOnMouseClicked(...)`) | Klik tunggal: `selectCard()`; klik ganda kiri: salin nama ke `nameField` & fokus |
 
-## Kolaborasi Git
-- Merge strategy: Merge commit
-- Pull Request yang sudah merged:
-  - PR #1 feat(model): https://github.com/natanaelzebua/character-manager-fx-kelompok-8/pull/2
-  - PR #2 feat(view): https://github.com/natanaelzebua/character-manager-fx-kelompok-8/pull/3
-  - PR #3 feat(controller): https://github.com/natanaelzebua/character-manager-fx-kelompok-8/pull/4
+### Matriks Uji Event v0.8 (17 Kasus)
 
-## Pembagian Kerja (jika kelompok 2 orang, tulis perangkapan peran)
-Kelompok 8 beranggotakan 3 orang sehingga tidak ada perangkapan peran. Setiap anggota mengerjakan bagiannya secara terpisah sesuai arsitektur MVC:
-- **Veva Tarigan (Model Manager — `feature/model`):** Menyalin dan menjaga keutuhan logika inti pada `Character.java`, `CharacterType.java`, dan `CharacterManager.java` dari versi v0.6 tanpa ketergantungan GUI.
-- **Abil Febrian Panggabean (View Manager — `feature/view`):** Merancang antarmuka `CharacterView.fxml` menggunakan Scene Builder sesuai `CONTRACT.md` serta mendokumentasikan screenshot aplikasi.
-- **Natanael Lata Saro Agassi Zebua (Controller Manager — `feature/controller`):** Mengonfigurasi `pom.xml`, membuat kelas utama `CharacterManagerApp.java`, serta mengimplementasikan validasi input dan penghubung event pada `CharacterController.java`.
+| # | Aksi | Hasil yang Diharapkan | Hasil Nyata | Konsep Event yang Diuji |
+| :---: | :--- | :--- | :--- | :--- |
+| 1 | Arahkan pointer ke kartu, lalu keluarkan | Warna abu gelap saat di atas kartu, kembali normal saat keluar | Sesuai | `MouseEvent` `ENTERED` / `EXITED` |
+| 2 | Klik kartu `Arjuna` | Kartu ungu, tombol Hapus aktif, status `"Dipilih: Arjuna \| WARRIOR \| Lv. ..."` | Sesuai | `MouseEvent` `CLICKED` |
+| 3 | Saat `Arjuna` terpilih, klik `Merlin` | `Arjuna` normal, `Merlin` ungu, status memuat `Merlin` | Sesuai | State `selectedCard` |
+| 4 | Klik kartu terpilih sekali lagi | Pilihan batal, tombol Hapus nonaktif, status `"Total: X karakter \| Siap"` | Sesuai | Toggle pilihan |
+| 5 | Hover di atas kartu yang terpilih | Warna tetap ungu (tidak tertimpa hover) | Sesuai | Guard `card != selectedCard` |
+| 6 | Ketik `"Gan"` di kolom nama | Counter `"3/20"`, tombol Simpan aktif | Sesuai | `ChangeListener` |
+| 7 | Hapus semua teks nama | Counter `"0/20"`, tombol Simpan nonaktif | Sesuai | `ChangeListener` |
+| 8 | Isi `"Al"`, Simpan (error), lalu ketik satu huruf | Pesan dan border error hilang saat mengetik | Sesuai | Listener + `clearMessage()` |
+| 9 | Isi form sebagian, tekan `Esc` | Nama kosong, role awal, level 1, counter `0/20`, pesan hilang | Sesuai | `KeyEvent` `KEY_PRESSED` |
+| 10 | Nama kosong, tekan `Enter` di kolom nama | Muncul `"Nama wajib diisi"` meski tombol Simpan nonaktif | Sesuai | Validasi tetap di Controller |
+| 11 | Pilih filter `MAGE` | Hanya `MAGE` tampil; header `"1 dari 3 karakter"`; status total tetap `3` | Sesuai | `ActionEvent` + `findByType()` |
+| 12 | Filter `MAGE` aktif, simpan `"Gandalf"` role `WARRIOR` | Tersimpan, tidak tampil; header `"1 dari 4 karakter"` | Sesuai | `refreshList()` menghormati filter |
+| 13 | Kembalikan filter ke `SEMUA` | Semua kartu termasuk `Gandalf` tampil | Sesuai | `visibleCharacters()` |
+| 14 | *(Tambahan)* Klik ganda tombol kiri pada kartu `Merlin` | Nama `"Merlin"` tersalin ke `nameField`, fokus pindah ke akhir teks, kartu tetap ungu | Sesuai | `MouseEvent` `getClickCount() == 2` |
+| 15 | *(Tambahan)* Pilih satu kartu lalu klik tombol `Hapus` | Kartu terhapus via `removeCharacter()`, muncul `"Dihapus: <Nama>"`, total & rata-rata level turun | Sesuai | `ActionEvent` + Model `removeCharacter()` |
+| 16 | *(Tambahan)* Pilih filter role kosong (mis. `HEALER`) | Area daftar menampilkan `"Belum ada karakter"` dan header `"0 dari X karakter"` | Sesuai | Mini-Challenge #3 (`visible.isEmpty()`) |
+| 17 | *(Tambahan)* Tidak ada kartu terpilih (atau batal pilih) | Tombol `Hapus` nonaktif (`disable = true`) | Sesuai | Sinkronisasi state seleksi |
 
-## Analisis Individu (Google Docs, Bagian E di AP22)
-- Veva Tarigan: https://docs.google.com/document/d/13nFcGrRQUrnZZjJRaP97O-upmGwECqh5/edit?usp=drivesdk&ouid=110964891486795678196&rtpof=true&sd=true
-- Abil Febrian Panggabean: https://docs.google.com/document/d/1JdWUNX3-Ro1jO7LlnJvMiJJ1_WYJhwrd/edit?usp=drivesdk&ouid=106891133427968908010&rtpof=true&sd=true
-- Natanael Lata Saro Agassi Zebua: https://docs.google.com/document/d/1x27iC1e1NhenS_b1O3FV8P4g6V31qK0L/edit?usp=drive_link&ouid=114985403171917953493&rtpof=true&sd=true
+### Ringkasan Regresi v0.7 (10 Kasus Validasi & Model)
+
+Package `model` (`Character.java`, `CharacterType.java`, `CharacterManager.java`) tidak diubah pada v0.8 (`diff` terhadap v0.7 kosong).
+
+| # | Kasus Uji Regresi v0.7 | Hasil yang Diharapkan | Status |
+| :---: | :--- | :--- | :---: |
+| 1 | Nama kosong lalu tekan `Enter` | `"Nama wajib diisi"` | Lulus |
+| 2 | Nama terlalu pendek (mis. `"Al"`) | `"Nama harus 3-20 karakter"` | Lulus |
+| 3 | Nama lebih dari 20 karakter | `"Nama harus 3-20 karakter"` | Lulus |
+| 4 | Nama berisi angka/simbol (mis. `"Arjuna1"`) | `"Nama hanya huruf dan spasi"` | Lulus |
+| 5 | Nama duplikat beda huruf kapital (mis. `"arjuna"`) | `"Nama sudah dipakai"` | Lulus |
+| 6 | Level diisi bukan angka (mis. `"abc"`) | `"Level harus berupa angka"` | Lulus |
+| 7 | Level di luar rentang 1–99 (mis. `0` atau `100`) | Ditolak Model (`IllegalArgumentException`) | Lulus |
+| 8 | Role `MAGE` dengan level > 60 (mis. `65`) | Ditolak Model (`IllegalArgumentException`) | Lulus |
+| 9 | Tambah karakter ke-16 (batas maks. 15) | `"Daftar penuh (maksimal 15 karakter)"` | Lulus |
+| 10 | Input valid (mis. `Arjuna`, `WARRIOR`, `5`) | `"Tersimpan: Arjuna"`, kartu tampil, rata-rata level diperbarui | Lulus |
+
+### Analisis Event Handling (Bagian D)
+
+* Google Docs: [JavaVisual_TP19_253303621260_Natanael Zebua](https://docs.google.com/document/d/1UhTqDXlwG21UAcdAl8nY-vbZxgnCBlP1-6Lj53w2d8w/edit?usp=drivesdk&ouid=104258072786352201055) 
